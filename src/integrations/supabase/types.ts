@@ -23,6 +23,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -50,6 +51,7 @@ export type Database = {
           reason: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           details?: string | null
@@ -76,6 +78,7 @@ export type Database = {
           liked_games: string[]
           lumin_enabled: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string
