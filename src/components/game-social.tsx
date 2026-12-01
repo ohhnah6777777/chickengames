@@ -48,7 +48,7 @@ export function CommentBox({ gameId }: { gameId: string }) {
   const { data: comments = [], isLoading } = useQuery({
     queryKey: key,
     queryFn: async () => {
-      const { data, error } = await supabase.from("game_comments").select("id,user_id,display_name,body,created_at").eq("game_id", gameId).order("created_at", { ascending: false }).limit(50);
+      const { data, error } = await supabase.from("game_comments").select("id,display_name,body,created_at").eq("game_id", gameId).order("created_at", { ascending: false }).limit(50);
       if (error) throw error;
       return data;
     },
