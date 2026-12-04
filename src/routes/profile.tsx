@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { KLogo } from "@/components/k-logo";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Heart, Save } from "lucide-react";
 import gamesData from "@/lib/games.json";
@@ -50,7 +51,7 @@ function ProfilePage() {
   return <main className="mx-auto grid max-w-4xl gap-4 px-4 py-6">
     <Button asChild variant="secondary" className="w-fit rounded-full"><Link to="/"><ArrowLeft />Back to games</Link></Button>
     <section className="flex flex-wrap items-center gap-4 rounded-2xl bg-panel p-5 text-panel-foreground">
-      <img src="/mascot-thumbs.webp" alt="" width={96} height={96} className="size-24 object-contain" />
+      <KLogo className="size-20 text-foreground" />
       <div className="min-w-0 flex-1">
         <h1 className="break-words font-display text-3xl font-bold">{profile.display_name || "Local player"}</h1>
         <p className="break-all text-sm opacity-80">Local account · your name, likes and saves stay in this browser only.</p>

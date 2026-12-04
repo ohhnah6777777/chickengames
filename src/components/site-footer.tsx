@@ -1,10 +1,11 @@
 import { Link } from "@tanstack/react-router";
+import { KLogo } from "@/components/k-logo";
 export function SiteFooter({ count }: { count: number }) {
   const rounded = Math.floor(count / 50) * 50;
   return (
-    <footer className="mt-10 border-t border-border bg-card/60">
+    <footer className="mt-10 border-t border-border bg-background/70">
       <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 px-6 py-10 text-center">
-        <img src="/mascot.webp" alt="" width={72} height={72} className="size-18 rounded-2xl object-contain drop-shadow-[0_0_14px_var(--glow)]" />
+        <KLogo className="size-14 text-foreground" />
         <h2 className="brand-title text-3xl">Kootz Games</h2>
         <p className="text-muted-foreground">Free Unblocked Games Online</p>
         <p className="text-left leading-relaxed text-foreground/85">

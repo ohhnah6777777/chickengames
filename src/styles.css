@@ -69,24 +69,24 @@
 :root {
   --radius: 0.75rem;
   --glow: oklch(1 0 0 / 0.45);
-  --background: oklch(0.14 0.02 260);
+  --background: oklch(0 0 0);
   --foreground: oklch(0.96 0.01 250);
-  --card: oklch(0.2 0.03 260);
+  --card: oklch(0.12 0 0);
   --card-foreground: var(--foreground);
-  --popover: oklch(0.2 0.03 260);
+  --popover: oklch(0.12 0 0);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.23 0.02 260);
-  --primary-foreground: oklch(0.96 0.01 250);
-  --secondary: oklch(0.27 0.04 260);
+  --primary: oklch(0.97 0 0);
+  --primary-foreground: oklch(0 0 0);
+  --secondary: oklch(0.18 0 0);
   --secondary-foreground: oklch(0.96 0.01 250);
-  --muted: oklch(0.24 0.03 260);
-  --muted-foreground: oklch(0.72 0.03 250);
-  --accent: oklch(0.32 0.06 255);
+  --muted: oklch(0.16 0 0);
+  --muted-foreground: oklch(0.68 0 0);
+  --accent: oklch(0.22 0 0);
   --accent-foreground: oklch(0.98 0.01 250);
-  --panel: oklch(0.18 0.03 260);
+  --panel: oklch(0.08 0 0);
   --panel-foreground: oklch(0.96 0.01 250);
-  --panel-row: oklch(0.25 0.04 260);
-  --border: oklch(0.32 0.05 255);
+  --panel-row: oklch(0.14 0 0);
+  --border: oklch(1 0 0 / 0.14);
   --input: var(--border);
   --ring: var(--primary);
   --shadow-tile: 0 4px 12px -4px oklch(0.2 0.1 260 / 0.5);
@@ -152,7 +152,7 @@
   }
 }
 
-body { isolation: isolate; }
+body { isolation: isolate; background: var(--background); }
 .account-input { width: 100%; min-width: 0; border: 2px solid var(--input); background: var(--card); border-radius: var(--radius); padding: 8px 12px; outline-color: var(--ring); }
 
 .library-shell { width: min(1160px, 100%); margin-inline: auto; padding-inline: 18px; }
@@ -163,12 +163,13 @@ body { isolation: isolate; }
 .game-tile { position: relative; min-width: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 0 14px -2px var(--glow), 0 0 0 1px var(--border); transition: transform 150ms, box-shadow 150ms; }
 .game-tile:hover { box-shadow: 0 0 26px 2px var(--glow); }
 .game-tile:hover { transform: scale(1.04); z-index: 2; }
-.game-tile .tile-name { position: absolute; inset: auto 0 0; padding: 6px 8px; background: linear-gradient(transparent, oklch(0.2 0.08 260 / 0.85)); color: var(--foreground); font-size: 12px; font-weight: 700; opacity: 0; transition: opacity 150ms; text-align: left; }
+.game-tile .tile-name { position: absolute; inset: auto 0 0; padding: 6px 8px; background: linear-gradient(transparent, oklch(0 0 0 / 0.85)); color: var(--foreground); font-size: 12px; font-weight: 700; opacity: 0; transition: opacity 150ms; text-align: left; }
 .game-tile:hover .tile-name, .game-tile:focus-within .tile-name { opacity: 1; }
 .tile-badge { position: absolute; top: 6px; left: 6px; display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font-size: 10px; font-weight: 800; }
 .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
-.panel-row { display: flex; width: 100%; align-items: center; gap: 14px; padding: 16px; border-radius: 14px; background: var(--panel-row); color: var(--panel-foreground); font-weight: 700; font-size: 17px; text-align: left; transition: filter 150ms; }
-.panel-row:hover { filter: brightness(1.08); }
+.panel-row { display: flex; width: 100%; align-items: center; gap: 14px; padding: 13px 16px; border-radius: 12px; border: 1px solid transparent; color: var(--panel-foreground); font-weight: 600; font-size: 15px; text-align: left; transition: background 150ms, border-color 150ms; }
+.panel-row:hover { background: var(--panel-row); border-color: var(--border); }
+.side-panel { position: fixed; inset: 0 0 0 auto; z-index: 50; display: flex; flex-direction: column; width: min(360px, 88vw); overflow-y: auto; background: color-mix(in oklab, var(--panel) 88%, transparent); backdrop-filter: blur(16px); border-left: 1px solid var(--border); color: var(--panel-foreground); box-shadow: -20px 0 60px -20px var(--glow); transition: transform 220ms ease; }
 .cat-bar { display: flex; align-items: center; gap: 8px; width: 100%; overflow-x: auto; padding: 2px 4px 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .cat-fade { position: absolute; inset: 0 0 10px auto; width: 34px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--background) 78%); }
 .cat-fade-left { inset: 0 auto 10px 0; background: linear-gradient(270deg, transparent, var(--background) 78%); }
@@ -185,7 +186,7 @@ body { isolation: isolate; }
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: 0.01em;
-  background: linear-gradient(180deg, var(--foreground) 30%, oklch(0.78 0.12 245));
+  background: linear-gradient(180deg, var(--foreground) 30%, oklch(0.75 0 0));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
