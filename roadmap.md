@@ -1,2 +1,2 @@
-- [ ] Save download/import, leave warning, black minimal UI, particles, K logo, settings icon, sidebar
-- [ ] Open in about:blank button
+- [x] Save download/import, leave warning, black minimal UI, particles, K logo, settings icon, sidebar
+- [x] Open in about:blank button
