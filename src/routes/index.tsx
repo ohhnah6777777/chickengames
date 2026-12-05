@@ -9,7 +9,7 @@ import { useAccount } from "@/components/account-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { KLogo } from "@/components/k-logo";
 import { Particles } from "@/components/particles";
-import { applySave, buildSave, downloadSave, parseSave } from "@/lib/save-file";
+import { applyFullSave, buildFullSave, downloadSave, parseSave } from "@/lib/save-file";
 
 function openBlank(path: string) {
   const w = window.open("about:blank", "_blank");
@@ -43,6 +43,7 @@ const byId = new Map(games.map((g) => [g.id, g]));
 const iconSrc = (g: Game) => (g.src === "gh" ? `/icons-o/${g.id}.webp` : g.src === "gz" ? `/icons-z/${g.id}.webp` : `/icons/${g.id}.webp`);
 const TOP = ["slope", "minecraft", "retro-bowl", "basketball-stars", "cookie-clicker", "subway-surfers", "run-3", "geometry-dash", "drive-mad", "1v1-lol"];
 // Every Nth tile in the mosaic is shown bigger, like the reference layout.
+const sizeFor = (i: number) => (i === 0 ? "huge" : i % 9 === 4 ? "big" : "");
 
 function Icon({ game }: { game: Game }) {
   const [bad, setBad] = useState(false);
@@ -95,9 +96,12 @@ function Index() {
     addEventListener("beforeunload", warn);
     return () => removeEventListener("beforeunload", warn);
   }, [playing]);
-  const exportSave = () => { downloadSave(buildSave(localStorage, playing)); setNote("Save downloaded."); };
+  const exportSave = async () => {
+    try { setNote("Preparing save…"); await downloadSave(await buildFullSave(localStorage, playing)); setNote("Save downloaded."); }
+    catch { setNote("Could not create the save file."); }
+  };
   const importSave = async (file: File) => {
-    try { const n = applySave(localStorage, parseSave(await file.text())); setReload((r) => r + 1); setNote(`Save loaded (${n} items). Game restarted with your progress.`); }
+    try { const n = await applyFullSave(localStorage, parseSave(await file.text())); setReload((r) => r + 1); setNote(`Save loaded (${n} items). Game restarted with your progress.`); }
     catch (e) { setNote(e instanceof Error ? e.message : "Could not load that save file."); }
   };
   const blank = (path: string) => { if (!openBlank(path)) setNote("Your browser blocked the new tab. Allow pop-ups and try again."); };
@@ -231,7 +235,7 @@ function Index() {
           </div>}
           {list.length ? (
             <div className="mosaic">
-              {shown.map((g, i) => tile(g, i))}
+              {shown.map((g, i) => tile(g, i, sizeFor(i)))}
             </div>
           ) : (
             <div className="flex flex-col items-center gap-3 py-24 text-center">
