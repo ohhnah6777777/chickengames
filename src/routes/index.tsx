@@ -15,12 +15,20 @@ function openBlank(path: string) {
   const w = window.open("about:blank", "_blank");
   if (!w) return false;
   const url = new URL(path, location.origin).href;
-  w.document.title = "about:blank";
-  w.document.body.style.cssText = "margin:0;height:100vh;background:#000";
+  // Finish the new document before mounting the game. Safari can otherwise
+  // replace nodes added to the initial, still-loading about:blank document.
+  w.document.open();
+  w.document.write('<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>about:blank</title></head><body></body></html>');
+  w.document.close();
+  w.document.documentElement.style.cssText = "width:100%;height:100%;margin:0;background:#000";
+  w.document.body.style.cssText = "margin:0;width:100%;height:100%;overflow:hidden;background:#000";
   const f = w.document.createElement("iframe");
-  f.src = url; f.allow = "fullscreen; autoplay; gamepad"; f.allowFullscreen = true;
-  f.style.cssText = "border:0;width:100%;height:100%;display:block";
+  f.title = "Kootz Games player";
+  f.allow = "fullscreen; autoplay; gamepad"; f.allowFullscreen = true;
+  f.style.cssText = "position:fixed;inset:0;border:0;width:100vw;height:100vh;height:100dvh;display:block";
   w.document.body.appendChild(f);
+  f.src = url;
+  w.focus();
   return true;
 }
 
