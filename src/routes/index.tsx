@@ -9,7 +9,7 @@ import { useAccount } from "@/components/account-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { KLogo } from "@/components/k-logo";
 import { Particles } from "@/components/particles";
-import { applyFullSave, buildFullSave, downloadSave, parseSave } from "@/lib/save-file";
+import { applyFullSave, assertSaveGame, buildFullSave, downloadSave, parseSave, prepareDownload } from "@/lib/save-file";
 
 function openBlank(path: string) {
   const w = window.open("about:blank", "_blank");
@@ -89,6 +89,8 @@ function Index() {
   const [playerError, setPlayerError] = useState("");
   const [leaving, setLeaving] = useState(false);
   const [note, setNote] = useState("");
+  const [preparedSave, setPreparedSave] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
   const fileIn = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!playing) return;
@@ -97,17 +99,38 @@ function Index() {
     return () => removeEventListener("beforeunload", warn);
   }, [playing]);
   const exportSave = async () => {
-    try { setNote("Preparing save…"); await downloadSave(await buildFullSave(localStorage, playing)); setNote("Save downloaded."); }
-    catch { setNote("Could not create the save file."); }
+    if (saving) return;
+    setSaving(true);
+    try {
+      setNote("Preparing save…");
+      const game = playing ? byId.get(playing) : undefined;
+      const snapshotKey = game ? gameUrl(game).replace("/play/", "cg-save:").replace(/^(cg-save:[^/]+)\//, "$1:") : undefined;
+      setPreparedSave(prepareDownload(await buildFullSave(localStorage, playing, snapshotKey)));
+      setNote("");
+    } catch (error) { setNote(error instanceof Error ? error.message : "Could not create the save file."); }
+    finally { setSaving(false); }
   };
   const importSave = async (file: File) => {
-    try { const n = await applyFullSave(localStorage, parseSave(await file.text())); setReload((r) => r + 1); setNote(`Save loaded (${n} items). Game restarted with your progress.`); }
-    catch (e) { setNote(e instanceof Error ? e.message : "Could not load that save file."); }
+    const current = playing;
+    try {
+      const save = parseSave(await file.text());
+      assertSaveGame(save, current);
+      const target = current ?? save.game;
+      const game = target ? byId.get(target) : undefined;
+      if (target && !game) throw new Error("This save's game is not in the library.");
+      if (game) save.snapshotKey = gameUrl(game).replace("/play/", "cg-save:").replace(/^(cg-save:[^/]+)\//, "$1:");
+      // Stop the running game and its autosave timer before replacing persistent data.
+      setPlaying(null); setPanel(null); setPreparedSave(null);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      await applyFullSave(localStorage, save, target);
+      setReload((r) => r + 1); setPlaying(target);
+      setNote("Save loaded. Your game has restarted with its saved progress.");
+    } catch (e) { setPlaying(current); setNote(e instanceof Error ? e.message : "Could not load that save file."); }
   };
   const blank = (path: string) => { if (!openBlank(path)) setNote("Your browser blocked the new tab. Allow pop-ups and try again."); };
 
   const start = (id: string) => {
-    setPlaying(id); setPanel(null); setPlayerError("");
+    setPlaying(id); setPanel(null); setPlayerError(""); setPreparedSave(null);
     saveRecent([id, ...recent.filter((x) => x !== id)].slice(0, 24));
     window.scrollTo({ top: 0 });
   };
@@ -247,9 +270,18 @@ function Index() {
       {leaving && <div role="dialog" aria-modal="true" aria-label="Leave game" className="fixed inset-0 z-[90] grid place-items-center bg-background/80 p-4 backdrop-blur-sm">
         <div className="grid w-full max-w-sm gap-3 rounded-2xl border border-border bg-card p-5">
           <h2 className="font-display text-xl font-bold">Are you sure you want to leave?</h2>
-          <p className="text-sm text-muted-foreground">Click this button to save your exact progress to a file first.</p>
+          <p className="text-sm text-muted-foreground">Download your saved progress before leaving.</p>
           <Button className="h-11 rounded-xl" onClick={exportSave}><Download />Download save</Button>
           <div className="flex gap-2"><Button variant="secondary" className="flex-1" onClick={() => setLeaving(false)}>Keep playing</Button><Button variant="outline" className="flex-1" onClick={() => { setLeaving(false); setPlaying(null); }}>Leave</Button></div>
+        </div>
+      </div>}
+      {preparedSave && <div role="dialog" aria-modal="true" aria-label="Save ready" className="fixed inset-0 z-[100] grid place-items-center bg-background/80 p-4 backdrop-blur-sm">
+        <div className="grid w-full max-w-sm gap-4 rounded-lg border border-border bg-card p-5">
+          <h2 className="font-display text-xl font-bold">Your save is ready</h2>
+          <p className="break-words text-sm text-muted-foreground">{preparedSave.name}</p>
+          <p className="text-sm text-muted-foreground">Includes stored game progress. Unsaved actions and games hosted elsewhere may not be recoverable. On iPhone, choose Save to Files.</p>
+          <Button onClick={() => { void downloadSave(preparedSave).then((delivered) => { if (delivered) { setPreparedSave(null); setNote("Save file sent to your browser."); } }).catch(() => setNote("Could not download. Try opening the published site in your browser.")); }}><Download />Download file</Button>
+          <Button variant="outline" onClick={() => setPreparedSave(null)}>Cancel</Button>
         </div>
       </div>}
       {note && <p role="status" onClick={() => setNote("")} className="fixed bottom-3 left-1/2 z-[95] -translate-x-1/2 rounded-full border border-border bg-card px-4 py-2 text-sm">{note}</p>}

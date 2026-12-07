@@ -1,2 +1,3 @@
-- [x] Save download/import, leave warning, black minimal UI, particles, K logo, settings icon, sidebar
-- [x] Open in about:blank button
+- [x] Restore large mosaic game icons
+- [x] Repair game save download/import, including stored binary game progress and game matching
+- [x] Verify download and restored progress in the player
