@@ -10,6 +10,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { KLogo } from "@/components/k-logo";
 import { Particles } from "@/components/particles";
 import { applyFullSave, assertSaveGame, buildFullSave, downloadSave, parseSave, prepareDownload } from "@/lib/save-file";
+import { flushGameFrame } from "@/lib/game-autosave";
 
 function openBlank(path: string) {
   const w = window.open("about:blank", "_blank");
@@ -93,6 +94,7 @@ function Index() {
   const { profile } = useAccount();
   const [recent, saveRecent] = useLocalList("cg-recent");
   const player = useRef<HTMLDivElement>(null);
+  const gameFrame = useRef<HTMLIFrameElement>(null);
   const [reload, setReload] = useState(0);
   const [playerError, setPlayerError] = useState("");
   const [leaving, setLeaving] = useState(false);
@@ -102,7 +104,7 @@ function Index() {
   const fileIn = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!playing) return;
-    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = "Are you sure you want to leave? Download your save first."; return e.returnValue; };
+    const warn = (e: BeforeUnloadEvent) => { flushGameFrame(gameFrame.current); e.preventDefault(); e.returnValue = "Are you sure you want to leave? Download your save first."; return e.returnValue; };
     addEventListener("beforeunload", warn);
     return () => removeEventListener("beforeunload", warn);
   }, [playing]);
@@ -111,6 +113,7 @@ function Index() {
     setSaving(true);
     try {
       setNote("Preparing save…");
+      flushGameFrame(gameFrame.current);
       const game = playing ? byId.get(playing) : undefined;
       const snapshotKey = game ? gameUrl(game).replace("/play/", "cg-save:").replace(/^(cg-save:[^/]+)\//, "$1:") : undefined;
       setPreparedSave(prepareDownload(await buildFullSave(localStorage, playing, snapshotKey)));
@@ -138,6 +141,7 @@ function Index() {
   const blank = (path: string) => { if (!openBlank(path)) setNote("Your browser blocked the new tab. Allow pop-ups and try again."); };
 
   const start = (id: string) => {
+    flushGameFrame(gameFrame.current);
     setPlaying(id); setPanel(null); setPlayerError(""); setPreparedSave(null);
     saveRecent([id, ...recent.filter((x) => x !== id)].slice(0, 24));
     window.scrollTo({ top: 0 });
@@ -232,7 +236,7 @@ function Index() {
           <aside aria-label="More games" className="side-rail">{more.slice(0, 18).map((g, i) => tile(g, i))}</aside>
           <div className="min-w-0 flex-1">
           <div ref={player} className="flex aspect-video min-h-[340px] flex-col overflow-hidden rounded-2xl bg-card shadow-xl max-sm:h-[65dvh]">
-            <iframe key={`${playing}-${reload}`} src={gameUrl(playingGame)} title={pretty(playing)} className="min-h-0 w-full flex-1 border-0" allow="fullscreen; autoplay; gamepad" allowFullScreen />
+            <iframe ref={gameFrame} key={`${playing}-${reload}`} src={gameUrl(playingGame)} title={pretty(playing)} className="min-h-0 w-full flex-1 border-0" allow="fullscreen; autoplay; gamepad" allowFullScreen />
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl bg-panel px-4 py-3 text-panel-foreground">
             <Button variant="ghost" size="icon" aria-label="Back to games" onClick={() => setLeaving(true)}><ArrowLeft /></Button>
@@ -243,7 +247,7 @@ function Index() {
             <Button variant="ghost" size="icon" aria-label="Import save" title="Import save" onClick={() => fileIn.current?.click()}><Upload /></Button>
             <Button variant="ghost" size="icon" aria-label="Open in about:blank" title="Open in about:blank" onClick={() => blank(gameUrl(playingGame))}><ExternalLink /></Button>
             <Button variant="ghost" size="icon" aria-label="Surprise me with a random game" onClick={surprise}><span aria-hidden className="text-lg">🎲</span></Button>
-            <Button variant="ghost" size="icon" aria-label="Reload game" onClick={() => setReload((n) => n + 1)}><RotateCw /></Button>
+            <Button variant="ghost" size="icon" aria-label="Reload game" onClick={() => { flushGameFrame(gameFrame.current); setReload((n) => n + 1); }}><RotateCw /></Button>
             <Button size="icon" className="bg-card text-foreground hover:bg-card/90" aria-label="Fullscreen" onClick={() => { void player.current?.requestFullscreen().catch(() => setPlayerError("Fullscreen is not available in this browser.")); }}><Maximize /></Button>
           </div>
           {playerError && <p role="status" className="mt-2 text-sm">{playerError}</p>}
@@ -280,7 +284,7 @@ function Index() {
           <h2 className="font-display text-xl font-bold">Are you sure you want to leave?</h2>
           <p className="text-sm text-muted-foreground">Download your saved progress before leaving.</p>
           <Button className="h-11 rounded-xl" onClick={exportSave}><Download />Download save</Button>
-          <div className="flex gap-2"><Button variant="secondary" className="flex-1" onClick={() => setLeaving(false)}>Keep playing</Button><Button variant="outline" className="flex-1" onClick={() => { setLeaving(false); setPlaying(null); }}>Leave</Button></div>
+          <div className="flex gap-2"><Button variant="secondary" className="flex-1" onClick={() => setLeaving(false)}>Keep playing</Button><Button variant="outline" className="flex-1" onClick={() => { flushGameFrame(gameFrame.current); setLeaving(false); setPlaying(null); }}>Leave</Button></div>
         </div>
       </div>}
       {preparedSave && <div role="dialog" aria-modal="true" aria-label="Save ready" className="fixed inset-0 z-[100] grid place-items-center bg-background/80 p-4 backdrop-blur-sm">

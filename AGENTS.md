@@ -13,3 +13,4 @@
 - Keep profile, preferences, and signed-in likes in owner-scoped profiles rows, while guest likes remain browser-local, to avoid mixing identities.
 - Organize the public library into compact curated game shelves and an exhaustive searchable grid; do not imply measured popularity without analytics.
 - Prepare downloadable game saves before the final download click to retain mobile browser user activation; validate the game identity and stop its iframe before restoring local, session, and IndexedDB progress.
+- Flush the game wrapper's storage snapshot synchronously before reload, switching, leaving, or export; delayed autosave polling must not overwrite the latest moves.

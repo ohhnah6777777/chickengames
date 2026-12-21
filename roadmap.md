@@ -1,3 +1,6 @@
 - [x] Restore large mosaic game icons
 - [x] Repair game save download/import, including stored binary game progress and game matching
 - [x] Verify download and restored progress in the player
+- [x] Fix stale game autosaves and export/import state
+- [x] Interact with a loaded game for at least 30 seconds and verify reopen/import
+- [x] Address the flagged public comment read rule

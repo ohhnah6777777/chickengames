@@ -21,6 +21,7 @@ export type Database = {
           display_name: string
           game_id: string
           id: string
+          is_public: boolean
           user_id: string
         }
         ComputedFields: never
@@ -30,6 +31,7 @@ export type Database = {
           display_name: string
           game_id: string
           id?: string
+          is_public?: boolean
           user_id?: string
         }
         Update: {
@@ -38,6 +40,7 @@ export type Database = {
           display_name?: string
           game_id?: string
           id?: string
+          is_public?: boolean
           user_id?: string
         }
         Relationships: []
