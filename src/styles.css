@@ -67,6 +67,11 @@
 }
 
 :root {
+  --education-paper: oklch(0.99 0 0);
+  --education-ink: oklch(0.24 0 0);
+  --education-muted: oklch(0.48 0 0);
+  --education-rule: oklch(0.9 0 0);
+  --education-accent: oklch(0.43 0.08 165);
   --radius: 0.75rem;
   --glow: oklch(1 0 0 / 0.45);
   --background: oklch(0 0 0);
@@ -153,6 +158,18 @@
 }
 
 body { isolation: isolate; background: var(--background); }
+.education-screen { position: fixed; inset: 0; z-index: 1000; overflow-y: auto; background: var(--education-paper); color: var(--education-ink); font-family: Georgia, serif; }
+.education-header { display: flex; justify-content: space-between; gap: 16px; padding: 22px max(24px, calc((100% - 960px) / 2)); border-bottom: 1px solid var(--education-rule); font-family: var(--font-sans); font-size: 12px; font-weight: 800; }
+.education-header > :last-child { color: var(--education-muted); font-weight: 600; }
+.education-article { width: min(720px, 100%); margin: 0 auto; padding: 48px 24px 60px; }
+.education-eyebrow { color: var(--education-accent); font: 700 11px var(--font-sans); }
+.education-article h1 { margin: 16px 0; font-size: 42px; line-height: 1.12; font-weight: 700; }
+.education-lead { color: var(--education-muted); font-size: 19px; line-height: 1.6; }
+.education-article hr { border: 0; border-top: 1px solid var(--education-rule); margin: 28px 0; }
+.education-article h2 { font-size: 23px; margin: 28px 0 12px; font-weight: 700; }
+.education-article p:not(.education-eyebrow):not(.education-lead) { font-size: 16px; line-height: 1.8; }
+.education-formula { padding: 22px 8px; margin: 20px 0; background: var(--education-rule); text-align: center; font-size: 22px; }
+@media (max-width: 480px) { .education-article { padding-top: 30px; } .education-article h1 { font-size: 34px; } .education-formula { font-size: 18px; } }
 .account-input { width: 100%; min-width: 0; border: 2px solid var(--input); background: var(--card); border-radius: var(--radius); padding: 8px 12px; outline-color: var(--ring); }
 
 .library-shell { width: min(1160px, 100%); margin-inline: auto; padding-inline: 18px; }

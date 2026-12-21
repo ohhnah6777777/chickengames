@@ -11,6 +11,10 @@ import { KLogo } from "@/components/k-logo";
 import { Particles } from "@/components/particles";
 import { applyFullSave, assertSaveGame, buildFullSave, downloadSave, parseSave, prepareDownload } from "@/lib/save-file";
 import { flushGameFrame } from "@/lib/game-autosave";
+import { useAppearance } from "@/components/appearance-provider";
+import { TAB_PRESETS } from "@/lib/appearance-settings";
+import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 function openBlank(path: string) {
   const w = window.open("about:blank", "_blank");
@@ -85,6 +89,7 @@ function useLikes() {
 type Panel = null | "search" | "account" | "settings";
 
 function Index() {
+  const { settings, updateSettings, previewArticle, storageError } = useAppearance();
   const [q, setQ] = useState("");
   const [tag, setTag] = useState<string | null>(null);
   const [view, setView] = useState<"all" | "liked" | "recent">("all");
@@ -222,6 +227,26 @@ function Index() {
             {row(<Settings className="size-4" />, "Settings", () => setPanel("settings"))}
           </>}
           {panel === "settings" && <>
+            <div className="space-y-3 border-b border-border pb-5">
+              <label htmlFor="tab-cloak" className="text-sm font-bold">Tab cloak</label>
+              <Select value={settings.tabPreset} onValueChange={(value) => {
+                const preset = TAB_PRESETS.find((p) => p.id === value);
+                if (preset) updateSettings({ tabPreset: preset.id });
+              }}>
+                <SelectTrigger id="tab-cloak" className="w-full"><SelectValue /></SelectTrigger>
+                <SelectContent>{TAB_PRESETS.map((preset) => <SelectItem key={preset.id} value={preset.id}>
+                  <span className="flex items-center gap-2"><img src={preset.icon} alt="" className="size-4" />{preset.label}</span>
+                </SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-4 border-b border-border py-4">
+              <div className="flex items-center justify-between gap-4">
+                <label htmlFor="education-intro" className="min-w-0 text-sm font-bold">Math article on opening<span className="mt-1 block text-xs font-normal text-muted-foreground">Show for 3 seconds</span></label>
+                <Switch id="education-intro" checked={settings.educationIntro} onCheckedChange={(checked) => updateSettings({ educationIntro: checked })} />
+              </div>
+              <Button variant="outline" className="w-full" onClick={previewArticle}>Preview math article</Button>
+            </div>
+            {storageError && <p role="status" className="text-sm text-muted-foreground">{storageError}</p>}
             <p className="rounded-2xl border border-border p-4 text-sm text-muted-foreground">Game progress and recently played games are saved in this browser automatically. Download a save to keep a copy or move it to another computer.</p>
             <Button variant="secondary" className="h-12 rounded-xl" onClick={() => saveRecent([])}>Clear recently played</Button>
           </>}

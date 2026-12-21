@@ -4,3 +4,5 @@
 - [x] Fix stale game autosaves and export/import state
 - [x] Interact with a loaded game for at least 30 seconds and verify reopen/import
 - [x] Address the flagged public comment read rule
+- [ ] Add persistent tab-cloak presets and a three-second opening math article
+- [ ] Verify settings, timing, and mobile layout
