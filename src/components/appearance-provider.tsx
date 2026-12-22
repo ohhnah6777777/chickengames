@@ -13,19 +13,21 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState(DEFAULT_APPEARANCE);
   const [articleRun, setArticleRun] = useState(0);
   const [showArticle, setShowArticle] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [storageError, setStorageError] = useState("");
   useEffect(() => {
     let loaded = DEFAULT_APPEARANCE;
     try { loaded = parseAppearance(localStorage.getItem(APPEARANCE_KEY)); } catch { /* browser storage unavailable */ }
     setSettings(loaded);
+    setPaused(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     if (loaded.educationIntro) { setShowArticle(true); setArticleRun(1); }
   }, []);
   useEffect(() => cloakTab(settings.tabPreset), [settings.tabPreset]);
   useEffect(() => {
-    if (!articleRun) return;
+    if (!articleRun || paused) return;
     const timer = window.setTimeout(() => setShowArticle(false), ARTICLE_DURATION_MS);
     return () => window.clearTimeout(timer);
-  }, [articleRun]);
+  }, [articleRun, paused]);
   const updateSettings = (patch: Partial<AppearanceSettings>) => {
     const next = { ...settings, ...patch };
     setSettings(next);
@@ -37,6 +39,10 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
     <div inert={showArticle || undefined} aria-hidden={showArticle || undefined}>{children}</div>
     {showArticle && <div className="education-screen" role="dialog" aria-modal="true" aria-label="Mathematics article">
       <header className="education-header"><span>THE LEARNING JOURNAL</span><span>Mathematics</span></header>
+      <div className="mx-auto flex max-w-[720px] justify-end gap-4 px-6 pt-4 text-xs">
+        {!paused && <button type="button" onClick={() => setPaused(true)} className="underline">Keep reading</button>}
+        <button type="button" onClick={() => setShowArticle(false)} className="underline">Continue to games</button>
+      </div>
       <article className="education-article">
         <p className="education-eyebrow">ALGEBRA · LESSON 04</p>
         <h1>Understanding quadratic equations</h1>
