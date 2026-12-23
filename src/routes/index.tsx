@@ -109,9 +109,10 @@ function Index() {
   const fileIn = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!playing) return;
+    const frame = gameFrame.current;
     const warn = (e: BeforeUnloadEvent) => { flushGameFrame(gameFrame.current); e.preventDefault(); e.returnValue = "Are you sure you want to leave? Download your save first."; return e.returnValue; };
     addEventListener("beforeunload", warn);
-    return () => removeEventListener("beforeunload", warn);
+    return () => { flushGameFrame(frame); removeEventListener("beforeunload", warn); };
   }, [playing]);
   const exportSave = async () => {
     if (saving) return;
@@ -215,9 +216,9 @@ function Index() {
               <span className="flex size-12 items-center justify-center rounded-full bg-secondary font-display text-lg font-bold">{(profile.display_name || "P").slice(0, 1).toUpperCase()}</span>
               <div className="min-w-0"><p className="truncate font-bold">{profile.display_name}</p><p className="text-xs text-muted-foreground">Local account · saved in this browser</p></div>
             </div>
-            <Link to="/profile" className="panel-row"><User className="size-4" /><span className="flex-1">Profile</span><ChevronRight className="size-4 opacity-50" /></Link>
-            {row(<Heart className="size-4" />, `Liked games (${likes.length})`, () => { setView("liked"); setPlaying(null); setPanel(null); })}
-            {row(<Clock className="size-4" />, "Recently played", () => { setView("recent"); setPlaying(null); setPanel(null); })}
+            <Link to="/profile" className="panel-row" onClick={() => flushGameFrame(gameFrame.current)}><User className="size-4" /><span className="flex-1">Profile</span><ChevronRight className="size-4 opacity-50" /></Link>
+            {row(<Heart className="size-4" />, `Liked games (${likes.length})`, () => { flushGameFrame(gameFrame.current); setView("liked"); setPlaying(null); setPanel(null); })}
+            {row(<Clock className="size-4" />, "Recently played", () => { flushGameFrame(gameFrame.current); setView("recent"); setPlaying(null); setPanel(null); })}
             {row(<Shuffle className="size-4" />, "Random game", () => start(games[Math.floor(Math.random() * games.length)]?.id ?? "2048"))}
             {row(<ExternalLink className="size-4" />, "Open in about:blank", () => blank(playingGame ? gameUrl(playingGame) : "/"))}
             <p className="mt-3 px-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">Saves</p>
@@ -307,7 +308,7 @@ function Index() {
       {leaving && <div role="dialog" aria-modal="true" aria-label="Leave game" className="fixed inset-0 z-[90] grid place-items-center bg-background/80 p-4 backdrop-blur-sm">
         <div className="grid w-full max-w-sm gap-3 rounded-2xl border border-border bg-card p-5">
           <h2 className="font-display text-xl font-bold">Are you sure you want to leave?</h2>
-          <p className="text-sm text-muted-foreground">Download your saved progress before leaving.</p>
+          <p className="text-sm text-muted-foreground">Stored game progress saves automatically in this browser when you leave. Download a save if you want a backup.</p>
           <Button className="h-11 rounded-xl" onClick={exportSave}><Download />Download save</Button>
           <div className="flex gap-2"><Button variant="secondary" className="flex-1" onClick={() => setLeaving(false)}>Keep playing</Button><Button variant="outline" className="flex-1" onClick={() => { flushGameFrame(gameFrame.current); setLeaving(false); setPlaying(null); }}>Leave</Button></div>
         </div>

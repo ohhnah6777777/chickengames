@@ -1,8 +1,4 @@
-- [x] Restore large mosaic game icons
-- [x] Repair game save download/import, including stored binary game progress and game matching
-- [x] Verify download and restored progress in the player
-- [x] Fix stale game autosaves and export/import state
-- [x] Interact with a loaded game for at least 30 seconds and verify reopen/import
-- [x] Address the flagged public comment read rule
-- [x] Add persistent tab-cloak presets and a three-second opening math article
-- [x] Verify settings, timing, and mobile layout
+- [x] Preserve automatic progress when leaving or switching games
+- [x] Add regression coverage for separate game save slots
+- [x] Verify 37 seconds of real play and returning to the same board
+- [x] Verify return and reload on a phone-sized screen
